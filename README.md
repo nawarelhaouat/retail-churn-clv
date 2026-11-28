@@ -122,3 +122,26 @@ Connected to the `marts` schema (Import mode). The model mirrors the star schema
 - **Churn rate:** 64.2% at the train cutoff, 49.4% at the test cutoff.
 
 ![Days between purchases](docs/purchase_gaps.png)
+
+## Features
+
+All features are computed from data **before** the cutoff (a unit test proves that adding future orders changes nothing). One row per customer per snapshot.
+
+- **RFM:** recency, frequency, monetary
+- **Behaviour:** average order value, items per order, product diversity, tenure
+- **Rhythm:** mean days between purchases, recency ÷ usual gap ("overdue" ratio)
+- **Trend:** orders and revenue in the last 90 days, spend trend vs. the previous 90 days
+- **Other:** cancellation rate, UK vs. export
+
+**Train/test split by time:** 4 training snapshots spread over a year (cutoffs 2010-09-10 → 2011-06-11) so the model sees every season, and one test snapshot (2011-09-10). All training label windows end before the test cutoff.
+
+| Snapshot | Customers | Churn rate |
+|---|---:|---:|
+| 2010-09-10 | 3373	| 42.7% |
+| 2010-12-10 | 4248	| 69.1% |
+| 2011-03-12 | 4303	| 63.0% |
+| 2011-06-11 | 4338	| 64.2% |
+| 2011-09-10 | 4317	| 49.4% |
+
+
+![Churn by recency](docs/churn_by_recency.png)
