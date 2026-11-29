@@ -145,3 +145,21 @@ All features are computed from data **before** the cutoff (a unit test proves th
 
 
 ![Churn by recency](docs/churn_by_recency.png)
+
+## Results (churn model)
+
+Model selected on the validation snapshot (cutoff 2011-06-11); scores below are on the untouched test snapshot (cutoff 2011-09-10, churn rate 49.4%).
+
+| Model | Test ROC-AUC | Test PR-AUC | Test Brier |
+|---|---:|---:|---:|
+| Random guess (reference) | 0.500 | 0.494 | – |
+| Recency rule (baseline) | 0.708 | 0.662 | – |
+| **Logistic regression (class weights) — selected** | **0.762** | **0.722** | **0.199** |
+| Logistic regression (SMOTE) | 0.763 | 0.723 | 0.199 |
+| Random Forest | 0.760 | 0.721 | 0.200 |
+| XGBoost | 0.762 | 0.725 | 0.199 |
+
+**Interpretation:**
+- All four models beat the recency-only rule by about 5 ROC-AUC points, but they are within 0.003 of each other — a difference smaller than the noise. With well-designed RFM and behaviour features the signal is mostly linear, so tree ensembles add nothing. I kept **logistic regression**: same accuracy, faster, more stable, and directly interpretable.
+- SMOTE and class weights give identical results: the classes are only mildly imbalanced (~61% churners in training), so resampling adds nothing.
+- Test scores are lower than validation scores because the test window covers a different season (Sep–Dec peak) and because validation was used for model selection. PR-AUC must be read against the base rate (0.494 on test, 0.642 on validation).
