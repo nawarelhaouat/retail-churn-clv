@@ -12,3 +12,9 @@ dbt/target/
 dbt/logs/
 logs/
 mlruns/
+
+# MLflow and trained models (reproducible with python -m src.models.train)
+mlflow.db
+mlruns/
+mlartifacts/
+/models/
