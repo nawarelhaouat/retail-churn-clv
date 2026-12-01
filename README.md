@@ -163,3 +163,23 @@ Model selected on the validation snapshot (cutoff 2011-06-11); scores below are 
 - All four models beat the recency-only rule by about 5 ROC-AUC points, but they are within 0.003 of each other — a difference smaller than the noise. With well-designed RFM and behaviour features the signal is mostly linear, so tree ensembles add nothing. I kept **logistic regression**: same accuracy, faster, more stable, and directly interpretable.
 - SMOTE and class weights give identical results: the classes are only mildly imbalanced (~61% churners in training), so resampling adds nothing.
 - Test scores are lower than validation scores because the test window covers a different season (Sep–Dec peak) and because validation was used for model selection. PR-AUC must be read against the base rate (0.494 on test, 0.642 on validation).
+
+## Evaluation as a business decision
+
+**Ranking quality (test):** recall in the top 10% = 16.0% of all churners (maximum possible: 20.3%, because half of the customers churn); precision in the top 10% = 79.4% vs a 49.4% base rate.
+
+**Calibration:** close to the diagonal on the test snapshot, slightly over-predicting the highest risks (mean predicted 53.8% vs 49.4% observed) — the test window is the low-churn autumn season.
+
+**Who should marketing contact?** Assumptions (to be agreed with the business): 30% gross margin, a £15 offer, 25% of contacted churners saved. A customer is contacted when `P(churn) × 25% × 90-day margin > £15`, i.e. a per-customer probability threshold of `£15 / (0.25 × value)`.
+
+| Strategy (test snapshot) | Customers contacted | Profit |
+|---|---:|---:|
+| Contact everyone | 4,317 | −£14,671 |
+| Top 10% by recency | 431 | −£2,302 |
+| Top 10% by churn risk | 431 | −£4,812 |
+| **Expected profit > 0** | **895** | **+£13,911** |
+
+The riskiest customers are mostly small accounts (risk and value correlate at −0.81), so ranking by risk alone loses money. Combining risk with value is what makes the model profitable. The rule stays profitable for save rates from 10% (+£3,231) to 40% (+£31,622).
+
+![Profit by strategy](docs/profit_by_strategy.png)
+![Calibration](docs/calibration.png)
